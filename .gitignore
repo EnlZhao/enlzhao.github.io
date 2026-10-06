@@ -1,3 +1,6 @@
 **/.DS_Store
 **/test*
 .venv
+__pycache__/
+!.github/scripts/test_refresh_pubs.py
+.env

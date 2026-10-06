@@ -4,8 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Heng Zhao</title>
-    <script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
-    
+
     <style>
         /* --- 1. 全局变量 --- */
         :root {
@@ -72,8 +71,8 @@
 
         /* --- 2. 布局 --- */
         .layout {
-            display: grid; grid-template-columns: 300px 1fr;
-            max-width: 1200px; margin: 0 auto; padding: 80px 40px; gap: 60px;
+            display: grid; grid-template-columns: 240px 1fr;
+            max-width: 1200px; margin: 0 auto; padding: 64px 40px; gap: 40px;
         }
 
         /* --- 3. 左侧栏 (Sidebar) --- */
@@ -120,7 +119,7 @@
 
 
         /* --- 4. 右侧内容与自适应布局逻辑 --- */
-        .content-area { display: flex; flex-direction: column; gap: 60px; }
+        .content-area { display: flex; flex-direction: column; gap: 48px; }
         
         /* About List Style */
         .bio-list {
@@ -249,27 +248,33 @@
 
         .pub-card {
             position: relative; 
-            padding: 28px; 
-            border-radius: 20px;
+            padding: 18px;
+            border-radius: 12px;
             background: var(--bg-secondary); 
             /* 关键：使用多层阴影模拟微浮雕/厚卡纸效果 */
             box-shadow: var(--card-shadow), var(--card-highlight);
             border: 1px solid transparent; 
             text-decoration: none; color: inherit; 
             overflow: hidden;
-            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1); 
-            margin-bottom: 40px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+            margin-bottom: 28px;
             /* 隐形边框 */
             background-clip: padding-box; 
         }
         
         /* 悬停效果：变亮 + 上浮 */
-        .pub-card:hover { 
-            transform: translateY(-5px); 
+        .pub-card:hover {
+            transform: translateY(-2px);
             box-shadow: var(--card-shadow-hover), var(--card-highlight);
-            filter: brightness(1.05); 
             border-color: var(--border-color);
         }
+
+        .pub-card-inner { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 20px; align-items: center; }
+        .pub-thumb-link { position: relative; display: flex; align-items: center; justify-content: center; width: 150px; aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--border-color); border-radius: 7px; background: var(--bg-core); cursor: zoom-in; }
+        .pub-thumb-link.is-empty { cursor: default; }
+        .pub-thumb { position: relative; z-index: 1; width: 100%; height: 100%; display: block; object-fit: contain; border: 0; pointer-events: none; }
+        .pub-thumb-placeholder { position: absolute; inset: 0; display: grid; place-items: center; color: var(--text-secondary); font: 0.7rem/1 monospace; letter-spacing: 0.12em; opacity: 0.7; transition: opacity 0.2s ease; }
+        .pub-thumb-link:not(.is-loading) .pub-thumb-placeholder { opacity: 0; }
 
         /* 获奖卡片的特殊金边 */
         .pub-card.award { 
@@ -277,14 +282,17 @@
             background: linear-gradient(90deg, rgba(241, 196, 15, 0.03) 0%, var(--bg-secondary) 30%);
         }
 
+        .pub-title-row { display: block; margin-bottom: 8px; }
         .pub-title { 
             font-family: 'Times New Roman', Times, serif;
-            font-size: 1.15rem; font-weight: 700; line-height: 1.4; margin-bottom: 10px; color: var(--text-primary); 
+            display: inline; font-size: 1.08rem; font-weight: 700; line-height: 1.4; color: var(--text-primary);
             transition: color 0.3s;
         }
         .pub-card:hover .pub-title { color: #2980b9; /* 悬停时标题微变色引导点击 */ }
 
-        .pub-info { font-family: 'Times New Roman', Times, serif; font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 16px; line-height: 1.6; }
+        .pub-status { display: inline-block; margin-left: 9px; vertical-align: baseline; padding: 3px 8px; border: 1px solid var(--border-color); border-radius: 999px; color: var(--text-secondary); font: 0.7rem/1.2 monospace; white-space: nowrap; }
+
+        .pub-info { font-family: 'Times New Roman', Times, serif; font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 12px; line-height: 1.55; }
         
         .pub-card .tag-row .tag { 
             margin-right: 6px; 
@@ -309,6 +317,8 @@
             .frame-grid, .frame-grid:has(> :nth-child(4):last-child) { grid-template-columns: 1fr; }
             .art-frame { aspect-ratio: 2/1; }
             .timeline-item { grid-template-columns: 40px 1fr; gap: 10px; }
+            .pub-card-inner { grid-template-columns: 104px minmax(0, 1fr); gap: 12px; }
+            .pub-thumb-link { width: 104px; }
         }
     </style>
 </head>
@@ -355,9 +365,7 @@
 
             <div class="info-module">
                 <div class="module-title">Visitor Maps</div>
-                <div class="globe-container" >
-                    <script type="text/javascript" id="clstr_globe" src="//clustrmaps.com/globe.js?d=q9oSDATgdmVav_DVTA0kvkA2DeD_Ce9YMwYPKOZRmos"></script>
-                     <!-- <script type="text/javascript" id="clustrmaps" src="//clustrmaps.com/map_v2.js?d=q9oSDATgdmVav_DVTA0kvkA2DeD_Ce9YMwYPKOZRmos&cl=ffffff&w=a"></script> -->
+                <div class="globe-container" id="visitor-map" data-src="https://clustrmaps.com/globe.js?d=q9oSDATgdmVav_DVTA0kvkA2DeD_Ce9YMwYPKOZRmos">
                 </div>
             </div>
         </aside>
@@ -445,62 +453,48 @@
         </main>
     </div>
 
-
+    <script src="./publications.js"></script>
 
     <script>
-        const MY_NAMES = ["Heng Zhao", "Zhao, Heng"];
 
-        function renderPubs(bibtexData) {
-            const entries = [];
-            const regex = /@(\w+)\s*\{\s*([^,]*),\s*([\s\S]*?)\s*\}(?=\s*@|\s*$)/g;
-            let match;
-            while ((match = regex.exec(bibtexData)) !== null) {
-                const entry = { type: match[1] };
-                const content = match[3];
-                content.replace(/(\w+)\s*=\s*(?:\{([\s\S]*?)\}|"([\s\S]*?)"|(\w+)),?/g, (m, k, v1, v2, v3) => {
-                    entry[k.toLowerCase()] = (v1||v2||v3||"").replace(/\s+/g,' ').trim();
-                });
-                entries.push(entry);
-            }
-            const html = entries.map(e => {
-                const isAward = /award|best/i.test(e.note||"");
-                let authors = (e.author||"").split(' and ').map(a =>
-                    MY_NAMES.some(n => a.includes(n)) ? `<strong><u>${a}</u></strong>` : a
-                ).join(", ");
-                return `
-                <div class="timeline-item">
-                    <div class="timeline-marker">
-                        <div class="timeline-dot ${isAward ? 'award' : ''}"></div>
-                        <div class="timeline-year">${e.year || '----'}</div>
-                        <div class="timeline-line"></div>
-                    </div>
-                    <a href="${e.url}" target="_blank" class="pub-card ${isAward?'award':''}">
-                        <div class="pub-title">${e.title}</div>
-                        <div class="pub-info">${authors}</div>
-                        <div class="tag-row"><span class="tag">${e.booktitle||e.journal||"Preprint"}</span>${isAward?`<span class="tag highlight">${e.note}</span>`:''}</div>
-                    </a>
-                </div>`;
-            }).join("");
-            const container = document.getElementById('pub-container');
-            if (entries.length === 0) {
-                container.innerHTML = '<div style="color:var(--text-secondary); font-style:italic;">No publications found.</div>';
-            } else {
-                container.innerHTML = html;
-            }
+        function loadScript(src, id) {
+            if (id && document.getElementById(id)) return;
+            const script = document.createElement('script');
+            if (id) script.id = id;
+            script.async = true;
+            script.src = src;
+            document.body.appendChild(script);
         }
 
-        // 从外部 pubs.bib 加载 bibtex 数据
-        fetch('pubs.bib')
-            .then(r => {
-                if (!r.ok) throw new Error(`Failed to load pubs.bib: ${r.status}`);
-                return r.text();
-            })
-            .then(renderPubs)
-            .catch(err => {
-                console.error(err);
-                const container = document.getElementById('pub-container');
-                container.innerHTML = `<div style="color:#c0392b;">Failed to load publications: ${err.message}</div>`;
-            });
+        function loadVisitorMap() {
+            const map = document.getElementById('visitor-map');
+            if (!map || map.dataset.loaded) return;
+            map.dataset.loaded = 'true';
+            const script = document.createElement('script');
+            script.id = 'clstr_globe';
+            script.async = true;
+            script.src = map.dataset.src;
+            map.appendChild(script);
+        }
+
+        if ('IntersectionObserver' in window) {
+            const mapObserver = new IntersectionObserver((entries, observer) => {
+                if (entries.some(entry => entry.isIntersecting)) {
+                    loadVisitorMap();
+                    observer.disconnect();
+                }
+            }, { rootMargin: '160px' });
+            mapObserver.observe(document.getElementById('visitor-map'));
+        } else {
+            loadVisitorMap();
+        }
+
+        const loadCounters = () => loadScript('https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js', 'busuanzi-script');
+        if ('requestIdleCallback' in window) {
+            requestIdleCallback(loadCounters, { timeout: 3000 });
+        } else {
+            setTimeout(loadCounters, 1500);
+        }
 
         function updateTime() {
             document.getElementById('timeDisplay').textContent = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'});

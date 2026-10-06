@@ -500,9 +500,31 @@ def normalize_title(s: str) -> str:
     return s
 
 
+def parse_bibtex_entries(text: str) -> list[dict]:
+    """Return BibTeX entries across bibtexparser 1.x and 2.x APIs."""
+    loads = getattr(bibtexparser, "loads", None)
+    if loads is not None:
+        database = loads(text)
+        return list(database.entries)
+
+    parse_string = getattr(bibtexparser, "parse_string", None)
+    if parse_string is None:
+        raise RuntimeError("Unsupported bibtexparser API: expected loads or parse_string")
+
+    library = parse_string(text)
+    entries = []
+    for parsed in library.entries:
+        entry = {
+            "ENTRYTYPE": parsed.entry_type,
+            "ID": parsed.key,
+        }
+        entry.update({field.key: field.value for field in parsed.fields})
+        entries.append(entry)
+    return entries
+
+
 def parse_pubs_bib(text: str) -> list[dict]:
-    db = bibtexparser.loads(text)
-    return list(db.entries)
+    return parse_bibtex_entries(text)
 
 
 def clean_arxiv_bibtex(
@@ -513,13 +535,13 @@ def clean_arxiv_bibtex(
 ) -> Optional[str]:
     """Keep arXiv BibTeX metadata and append venue/status/figure fields."""
     try:
-        db = bibtexparser.loads(raw)
+        entries = parse_bibtex_entries(raw)
     except Exception as e:
         gh_warning(f"arxiv bibtex parse failed: {e}")
         return None
-    if not db.entries:
+    if not entries:
         return None
-    entry = db.entries[0]
+    entry = entries[0]
 
     entry_type = entry.get("ENTRYTYPE", "misc")
     entry_id = entry.get("ID", "")
@@ -559,14 +581,14 @@ def normalize_arxiv_id(value: str) -> str:
 
 def arxiv_fields(raw: str) -> dict[str, str]:
     try:
-        db = bibtexparser.loads(raw)
+        entries = parse_bibtex_entries(raw)
     except Exception:
         return {}
-    if not db.entries:
+    if not entries:
         return {}
     return {
         key: str(value).strip()
-        for key, value in db.entries[0].items()
+        for key, value in entries[0].items()
         if key not in {"ENTRYTYPE", "ID"} and value
     }
 

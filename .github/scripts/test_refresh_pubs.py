@@ -70,6 +70,13 @@ class RefreshPubsTests(unittest.TestCase):
         )
         self.assertIsNone(refresh.clean_venue("arXiv preprint arXiv:2607.26998"))
 
+    def test_parses_publication_bibtex(self):
+        entries = refresh.parse_pubs_bib(
+            "@misc{demo, author={A Author}, title={A Paper}, year={2026}}"
+        )
+        self.assertEqual(entries[0]["ID"], "demo")
+        self.assertEqual(entries[0]["title"], "A Paper")
+
 
 if __name__ == "__main__":
     unittest.main()
